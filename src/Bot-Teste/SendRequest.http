@@ -1,0 +1,7 @@
+POST http://localhost:5002/CadastroCliente
+Content-Type: application/json
+
+{
+    "Nome": "João Pedro da Silva",
+    "Telefone": "5564993285852"
+}
