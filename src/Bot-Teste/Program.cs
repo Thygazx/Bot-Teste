@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using Microsoft.EntityFrameworkCore.ValueGeneration;
@@ -13,6 +14,10 @@ app.MapPost("/servicos", async (Servico Servicos, AppDbContext db) =>
     {   
     if(jaExisteServicos)
     return Results.Conflict("Esse serviço já existe");
+    }
+    if(Servicos.TempoMin <= 0)
+    {
+        return Results.Conflict("Não é possivel adicionar um serviço com a duração menor ou igual a 0");
     }
 
     db.Servicos.Add(Servicos);
@@ -63,7 +68,8 @@ app.MapGet("/horarios-livres", async (DateOnly data, int servicoId, AppDbContext
     // 5. Descorbrir quantas vezes o servico cabe no horario do dia
     int minutosTotais =(horario.Fechamento.Hour * 60 + horario.Fechamento.Minute) - (horario.Abertura.Hour * 60 + horario.Abertura.Minute);
     var horariosDisponiveis = new List<TimeOnly>();
-    for(int i = 0; i + buscarServico.TempoMin < minutosTotais; i += buscarServico.TempoMin)
+
+    for(int i = 0; i + buscarServico.TempoMin <= minutosTotais; i += buscarServico.TempoMin)
     {   
         var horarios = horario.Abertura.AddMinutes(i);
         horariosDisponiveis.Add(horarios);
@@ -77,7 +83,7 @@ app.MapGet("/horarios-livres", async (DateOnly data, int servicoId, AppDbContext
 
     //Cadastro de clientes
 
-    app.MapPost("/CadastroCliente", async (Cliente novoCliente, AppDbContext db) =>
+    app.MapPost("/Clientes", async (Cliente novoCliente, AppDbContext db) =>
     {
         //Verificar se existe algum cliente com o mesmo nome:
 
@@ -100,5 +106,23 @@ app.MapGet("/horarios-livres", async (DateOnly data, int servicoId, AppDbContext
         return Results.Ok("Cliente cadastrado com sucesso!");
 
     });
+
+    //menssagens com o Bot
+    app.MapPost("/webhook/Whatsapp", async (JsonElement js) =>
+    {
+        Console.WriteLine("========== MENSSAGEM ==========");
+        Console.WriteLine(js.ToString());
+
+        if(js.TryGetProperty("phone", out var phone));
+        Console.WriteLine(phone);
+
+        if(js.TryGetProperty("text", out var textObj) && js.TryGetProperty("message", out var message))
+        {
+            Console.WriteLine($"Menssagem: {message.ToString()}");
+        }
+
+        return Results.Ok();
+    });
+
 
 app.Run();
