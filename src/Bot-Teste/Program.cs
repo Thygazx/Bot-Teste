@@ -108,21 +108,57 @@ app.MapGet("/horarios-livres", async (DateOnly data, int servicoId, AppDbContext
     });
 
     //menssagens com o Bot
-    app.MapPost("/webhook/Whatsapp", async (JsonElement js) =>
+app.MapPost("/webhook/Whatsapp", (JsonElement js) =>
+{
+    Console.WriteLine("========== MENSAGEM ==========");
+
+    // 1. Acessa o objeto principal "message"
+    if (!js.TryGetProperty("message", out var msgObj) || msgObj.ValueKind != JsonValueKind.Object)
     {
-        Console.WriteLine("========== MENSSAGEM ==========");
-        Console.WriteLine(js.ToString());
-
-        if(js.TryGetProperty("phone", out var phone));
-        Console.WriteLine(phone);
-
-        if(js.TryGetProperty("text", out var textObj) && js.TryGetProperty("message", out var message))
-        {
-            Console.WriteLine($"Menssagem: {message.ToString()}");
-        }
-
         return Results.Ok();
-    });
+    }
+
+    // 2. Ignora mensagens enviadas por você mesmo (from_me == true)
+    if (msgObj.TryGetProperty("metadata", out var metadata) &&
+        metadata.TryGetProperty("from_me", out var fromMe) &&
+        fromMe.ValueKind == JsonValueKind.True)
+    {
+        return Results.Ok();
+    }
+
+    // 3. Pega o telefone e o nome de quem enviou (sender)
+    string? telefone = null;
+    string? nome = null;
+
+    if (msgObj.TryGetProperty("sender", out var sender) && sender.ValueKind == JsonValueKind.Object)
+    {
+        if (sender.TryGetProperty("identifier", out var idProp) && idProp.ValueKind == JsonValueKind.String)
+            telefone = idProp.GetString();
+
+        if (sender.TryGetProperty("name", out var nameProp) && nameProp.ValueKind == JsonValueKind.String)
+            nome = nameProp.GetString();
+    }
+
+    // 4. Percorre "contents" procurando itens do tipo "TEXT"
+    if (msgObj.TryGetProperty("contents", out var contents) && contents.ValueKind == JsonValueKind.Array)
+    {
+        foreach (JsonElement item in contents.EnumerateArray())
+        {
+            if (item.TryGetProperty("type", out var typeProp) &&
+                typeProp.GetString() == "TEXT" &&
+                item.TryGetProperty("message", out var textProp) &&
+                textProp.ValueKind == JsonValueKind.String)
+            {
+                string? texto = textProp.GetString();
+                Console.WriteLine($"De: {nome} ({telefone})");
+                Console.WriteLine($"Mensagem: {texto}");
+            }
+        }
+    }
+
+    return Results.Ok();
+});
+
 
 
 app.Run();

@@ -1,7 +1,4 @@
-POST http://localhost:5002/CadastroCliente
+POST http://localhost:5002/webhook/Whatsapp
 Content-Type: application/json
 
-{
-    "Nome": "João Pedro da Silva",
-    "Telefone": "5564993285852"
-}
+{"message":{"_id":"01A270782C897F6FAC6A0E43BAC30C02","tenant":"01A26BA0A6A07735AFCD4CE23174376E","tenant_owner":"email@hubmessage.io","channel_id":"01A2700CE2797782B2995DA51853D4F7","created_by":"CONWAY","created":1797183253641,"metadata":{"@class":".Metadata","forwarded":false,"from_api":false,"from_me":false,"middleware":"Z_API_WHATSAPP","moment":1797183253000},"sender":{"@class":".Sender","identifier":"556493401247","name":"Star!","picture":""},"recipient":{"@class":".Recipient","identifier":"556493285852","name":""},"contents":[{"@class":".TextContent","external_information":{"webhook_type":"ReceivedCallback","from_me":false,"is_status_reply":false,"status":"RECEIVED","connected_phone":"556493285852"},"identifier":"01A270782C897F60AC69B9ED26CFF217","internal_information":{"chat_lid":"106111646613521@lid","integration_id":"3AD6942C1BE64A333DD7","instance_id":"3FD938F75462F0B398D25A0DE12165A8"},"message":"Q palhaçada é essa","type":"TEXT"}],"attachments":[],"actions":[],"media_webhook_processed":false}}

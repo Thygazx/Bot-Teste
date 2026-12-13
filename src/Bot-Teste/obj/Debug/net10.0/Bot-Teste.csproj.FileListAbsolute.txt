@@ -142,3 +142,4 @@ C:\Users\sgtpo\OneDrive\Documentos\Bot-Teste\src\Bot-Teste\bin\Debug\net10.0\run
 C:\Users\sgtpo\OneDrive\Documentos\Bot-Teste\src\Bot-Teste\bin\Debug\net10.0\runtimes\win-x86\native\e_sqlite3.dll
 C:\Users\sgtpo\OneDrive\Documentos\Bot-Teste\src\Bot-Teste\obj\Debug\net10.0\Bot-Teste.csproj.AssemblyReference.cache
 C:\Users\sgtpo\OneDrive\Documentos\Bot-Teste\src\Bot-Teste\obj\Debug\net10.0\Bot-Teste.csproj.Up2Date
+C:\Users\sgtpo\OneDrive\Documentos\Bot-teste\src\Bot-Teste\obj\Debug\net10.0\Bot-Teste.sourcelink.json
