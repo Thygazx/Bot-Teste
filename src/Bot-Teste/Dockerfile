@@ -1,19 +1,24 @@
-FROM https://microsoft.com AS build
-WORKDIR /src
-
-# Copia o .csproj e restaura as dependências
-COPY ["src/Bot-Teste/Bot-Teste.csproj", "src/Bot-Teste/"]
-RUN dotnet restore "src/Bot-Teste/Bot-Teste.csproj"
-
-# Copia o restante do código e compila a aplicação
-COPY . .
-WORKDIR "/src/src/Bot-Teste"
-RUN dotnet publish "Bot-Teste.csproj" -c Release -o /app/publish /p:UseAppHost=false
-
-# Estágio final (Linux leve)
-FROM https://microsoft.com AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 WORKDIR /app
 EXPOSE 8080
 
-COPY --from=build /app/publish .
+ENV ASPNETCORE_URLS=http://+:8080
+
+USER app
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+ARG configuration=Release
+WORKDIR /src
+COPY ["src/Bot-Teste/Bot-Teste.csproj", "src/Bot-Teste/"]
+RUN dotnet restore "src/Bot-Teste/Bot-Teste.csproj"
+COPY . .
+WORKDIR "/src/src/Bot-Teste"
+RUN dotnet build "Bot-Teste.csproj" -c $configuration -o /app/build
+
+FROM build AS publish
+ARG configuration=Release
+RUN dotnet publish "Bot-Teste.csproj" -c $configuration -o /app/publish /p:UseAppHost=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
 ENTRYPOINT ["dotnet", "Bot-Teste.dll"]
